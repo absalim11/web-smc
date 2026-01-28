@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Game Tarik Tambang: Custom Names</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #2c3e50;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        h1 { margin-bottom: 10px; z-index: 5;}
+
+        /* Timer Display */
+        #timer {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #f1c40f;
+            margin-bottom: 40px;
+            background: rgba(0,0,0,0.3);
+            padding: 10px 30px;
+            border-radius: 10px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Area Permainan */
+        .game-area {
+            width: 80%;
+            max-width: 800px;
+            position: relative;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            z-index: 5;
+        }
+
+        /* Garis Tali */
+        .rope-line {
+            width: 100%;
+            height: 10px;
+            background-color: #d35400;
+            position: absolute;
+            z-index: 1;
+            border-radius: 5px;
+        }
+
+        /* Penanda Tengah */
+        .center-marker {
+            position: absolute;
+            left: 50%;
+            top: -20px;
+            bottom: -20px;
+            width: 2px;
+            background-color: rgba(255, 255, 255, 0.5);
+            z-index: 0;
+            border-left: 2px dashed white;
+        }
+
+        /* Simpul Tali */
+        #knot {
+            width: 40px;
+            height: 40px;
+            background-color: #ecf0f1;
+            border: 4px solid #34495e;
+            border-radius: 50%;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            transition: left 0.05s linear;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        /* Label Pemain */
+        .players {
+            width: 80%;
+            max-width: 800px;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        .player-left { color: #e74c3c; text-align: left;}
+        .player-right { color: #3498db; text-align: right;}
+        .key-hint { font-size: 0.8rem; opacity: 0.7; display: block; margin-top: 5px; }
+
+        /* Area Pesan/Hasil */
+        #message {
+            margin-top: 30px;
+            font-size: 2.5rem;
+            min-height: 3rem;
+            text-align: center;
+            color: #2ecc71;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.7);
+            z-index: 10;
+            position: relative;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease-out;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        #message.show { opacity: 1; transform: scale(1); }
+        #message.hooray { animation: bounceIn 0.8s forwards; color: #ffeb3b; }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.1); opacity: 1; }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+
+        .controls-hint {
+            margin-top: 50px;
+            font-size: 0.9rem;
+            color: #95a5a6;
+            z-index: 10;
+        }
+
+        button#restart-btn {
+            margin-top: 20px;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            background-color: #e67e22;
+            color: white;
+            display: none;
+            transition: background-color 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            z-index: 10;
+        }
+        button#restart-btn:hover { background-color: #d35400; transform: translateY(-2px); }
+
+        /* Container Particles */
+        #tsparticles {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1s ease;
+        }
+        #tsparticles.active { opacity: 1; }
+
+        /* --- SETUP SCREEN STYLES --- */
+        #setup-screen {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(44, 62, 80, 0.95);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .setup-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            text-align: center;
+            color: #2c3e50;
+            width: 300px;
+        }
+
+        .setup-box h2 { margin-top: 0; color: #e67e22; }
+
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.9rem;}
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box; /* Agar padding tidak nambah lebar */
+            border: 2px solid #bdc3c7;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        .input-group input:focus { border-color: #3498db; outline: none; }
+
+        .start-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+        .start-btn:hover { background-color: #2ecc71; }
+
+    </style>
+</head>
+<body>
+
+    <div id="setup-screen">
+        <div class="setup-box">
+            <h2>Persiapan Tim</h2>
+            
+            <div class="input-group">
+                <label style="color: #e74c3c;">Nama Tim Kiri (Tombol Q)</label>
+                <input type="text" id="input-name-left" placeholder="Contoh: Banteng Merah" autocomplete="off">
+            </div>
+
+            <div class="input-group">
+                <label style="color: #3498db;">Nama Tim Kanan (Tombol P)</label>
+                <input type="text" id="input-name-right" placeholder="Contoh: Rajawali Biru" autocomplete="off">
+            </div>
+
+            <button class="start-btn" onclick="startGameWithNames()">MULAI PERTANDINGAN</button>
+        </div>
+    </div>
+
+    <div id="tsparticles"></div> 
+
+    <h1>Tarik Tambang Digital</h1>
+    <div id="timer">60</div>
+
+    <div class="game-area">
+        <div class="center-marker"></div>
+        <div class="rope-line"></div>
+        <div id="knot"></div>
+    </div>
+
+    <div class="players">
+        <div class="player-left">
+            <span id="label-left">Tim KIRI</span>
+            <span class="key-hint">(Tekan Q)</span>
+        </div>
+        <div class="player-right">
+            <span id="label-right">Tim KANAN</span>
+            <span class="key-hint">(Tekan P)</span>
+        </div>
+    </div>
+
+    <div id="message"></div>
+    <button id="restart-btn" onclick="resetGame()">Main Lagi (Rematch)</button>
+
+    <div class="controls-hint">Tekan tombol berulang kali secepat mungkin!</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.12.0/tsparticles.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tsparticles/preset-fireworks@2.12.0/tsparticles.preset.fireworks.min.js"></script>
+
+    <script>
+        // Konfigurasi Game
+        const GAME_DURATION = 10; 
+        const MOVE_AMOUNT = 2; 
+        
+        // State Variables
+        let position = 50;
+        let timeLeft = GAME_DURATION;
+        let gameActive = false; // Game belum aktif sampai tombol start ditekan
+        let timerInterval;
+        let particlesInstance;
+        
+        // Nama Tim
+        let nameLeft = "Tim Kiri";
+        let nameRight = "Tim Kanan";
+
+        // Elemen DOM
+        const knot = document.getElementById('knot');
+        const timerDisplay = document.getElementById('timer');
+        const messageDisplay = document.getElementById('message');
+        const restartBtn = document.getElementById('restart-btn');
+        const particlesContainer = document.getElementById('tsparticles');
+        
+        // Elemen Setup
+        const setupScreen = document.getElementById('setup-screen');
+        const labelLeft = document.getElementById('label-left');
+        const labelRight = document.getElementById('label-right');
+        const inputLeft = document.getElementById('input-name-left');
+        const inputRight = document.getElementById('input-name-right');
+
+        // Init Particles
+        async function loadFireworksPreset() {
+            await tsParticles.loadFireworksPreset("tsparticles", {
+                fullScreen: { enable: true, zIndex: 0 },
+            });
+            particlesInstance = tsParticles.dom().find(e => e.id === "tsparticles");
+            if (particlesInstance && particlesInstance.length > 0) {
+                particlesInstance[0].options.emitters.forEach(emitter => emitter.start = false);
+            }
+        }
+        loadFireworksPreset();
+
+        // --- FUNGSI BARU: START GAME DENGAN NAMA ---
+        function startGameWithNames() {
+            // Ambil nilai dari input, jika kosong gunakan default
+            const valLeft = inputLeft.value.trim();
+            const valRight = inputRight.value.trim();
+
+            if (valLeft) nameLeft = valLeft;
+            if (valRight) nameRight = valRight;
+
+            // Update Label di Layar Game
+            labelLeft.textContent = nameLeft;
+            labelRight.textContent = nameRight;
+
+            // Sembunyikan setup screen
+            setupScreen.style.display = 'none';
+
+            // Mulai Logic Game
+            gameActive = true;
+            startTimer();
+        }
+
+        function startTimer() {
+            // Clear interval lama untuk keamanan
+            clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    timerDisplay.textContent = timeLeft;
+                } else {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        // Event Listener Keyboard
+        document.addEventListener('keydown', (e) => {
+            if (!gameActive) return; // Jangan gerak kalau masih di menu setup
+
+            const key = e.key.toLowerCase();
+
+            if (key === 'q') {
+                position -= MOVE_AMOUNT;
+            }
+            
+            if (key === 'p') {
+                position += MOVE_AMOUNT;
+            }
+
+            updateVisuals();
+            checkInstantWin();
+        });
+
+        function updateVisuals() {
+            if (position < 0) position = 0;
+            if (position > 100) position = 100;
+            knot.style.left = position + '%';
+        }
+
+        function checkInstantWin() {
+            if (position <= 0) {
+                endGame(nameLeft + " Menang KO!");
+            } else if (position >= 100) {
+                endGame(nameRight + " Menang KO!");
+            }
+        }
+
+        function endGame(customMessage = null) {
+            gameActive = false;
+            clearInterval(timerInterval);
+            
+            let resultText = "";
+
+            if (customMessage) {
+                resultText = customMessage;
+            } else {
+                if (position < 50) {
+                    resultText = "Waktu Habis! Pemenang: " + nameLeft + "!";
+                } else if (position > 50) {
+                    resultText = "Waktu Habis! Pemenang: " + nameRight + "!";
+                } else {
+                    resultText = "SERI! Kekuatan seimbang.";
+                }
+            }
+            
+            messageDisplay.textContent = resultText;
+            messageDisplay.classList.add('show', 'hooray');
+
+            if (position !== 50) { 
+                 activateFireworks();
+            }
+           
+            restartBtn.style.display = "inline-block";
+        }
+
+        function activateFireworks() {
+            particlesContainer.classList.add('active');
+            if (particlesInstance && particlesInstance.length > 0) {
+                particlesInstance[0].options.emitters.forEach(emitter => emitter.start = true);
+                setTimeout(() => {
+                    particlesInstance[0].options.emitters.forEach(emitter => emitter.start = false);
+                    particlesContainer.classList.remove('active');
+                }, 5000);
+            }
+        }
+
+        function resetGame() {
+            // Reset state tapi pertahankan nama
+            position = 50;
+            timeLeft = GAME_DURATION;
+            gameActive = true;
+            
+            knot.style.left = '50%';
+            timerDisplay.textContent = timeLeft;
+            messageDisplay.textContent = "";
+            messageDisplay.classList.remove('show', 'hooray');
+            restartBtn.style.display = "none";
+            
+            if (particlesInstance && particlesInstance.length > 0) {
+                particlesInstance[0].options.emitters.forEach(emitter => emitter.start = false);
+            }
+            particlesContainer.classList.remove('active');
+
+            startTimer();
+        }
+    </script>
+</body>
+</html>

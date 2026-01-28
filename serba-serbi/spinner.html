@@ -1,0 +1,508 @@
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spinner Arisan</title>
+    <!-- [TAMBAHKAN SCRIPT INI] Impor library tsparticles dan preset confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.12.0/tsparticles.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tsparticles/preset-confetti@2.12.0/tsparticles.preset.confetti.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #2c3e50;
+            --wheel-bg: #34495e;
+            --text-color: #ecf0f1;
+            --accent-color: #e67e22;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* --- Halaman Setup (Input Nama) --- */
+        #setup-container {
+            background-color: var(--wheel-bg);
+            padding: 25px 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        #setup-container h1 {
+            color: var(--accent-color);
+            margin-top: 0;
+        }
+
+        #setup-container p {
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        #member-input {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            box-sizing: border-box;
+            border-radius: 8px;
+            border: 2px solid #7f8c8d;
+            background-color: #ecf0f1;
+            color: #34495e;
+            font-size: 1rem;
+            resize: vertical;
+        }
+
+        #error-msg {
+            color: #e74c3c;
+            font-size: 0.9rem;
+            min-height: 1.2em;
+            margin-top: 10px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .btn:hover {
+            background-color: #d35400;
+            transform: translateY(-2px);
+        }
+
+        /* --- Halaman Game (Spinner) --- */
+        #game-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #spinner-wrapper {
+            position: relative;
+            width: 450px;
+            height: 450px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        /* Penunjuk Pemenang */
+        #pointer {
+            position: absolute;
+            right: -15px; /* Menunjuk dari sisi kanan (0 derajat) */
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0; 
+            height: 0; 
+            border-top: 20px solid transparent;
+            border-bottom: 20px solid transparent;
+            border-right: 30px solid var(--accent-color); /* Ini adalah penunjuknya */
+            z-index: 10;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.4));
+        }
+
+        #wheel-canvas {
+            width: 450px;
+            height: 450px;
+            border-radius: 50%;
+            border: 8px solid var(--wheel-bg);
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            /* Transisi ini adalah kunci animasi putaran */
+            transition: transform 6s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        #spin-btn {
+            margin-top: 10px;
+        }
+
+        /* --- Modal Pemenang --- */
+        #winner-modal {
+            display: none; /* Sembunyi secara default */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #winner-box {
+            background: white;
+            color: var(--bg-color);
+            padding: 30px 40px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            animation: bounceIn 0.5s ease;
+        }
+        
+        #winner-box h2 {
+            margin: 0;
+            font-size: 2rem;
+            color: var(--accent-color);
+        }
+        
+        #winner-name {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0 25px 0;
+            color: #34495e;
+        }
+
+        #close-modal-btn {
+            background-color: #95a5a6;
+        }
+        #close-modal-btn:hover {
+            background-color: #7f8c8d;
+        }
+
+        /* [TAMBAHKAN CSS INI] Styling untuk container confetti */
+        #tsparticles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 99; /* Tepat di bawah modal (100) */
+            pointer-events: none; /* Agar tidak menghalangi klik */
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Responsif Sederhana */
+        @media (max-width: 500px) {
+            #spinner-wrapper {
+                width: 300px;
+                height: 300px;
+            }
+            #wheel-canvas {
+                width: 300px;
+                height: 300px;
+                border-width: 6px;
+            }
+            #pointer {
+                right: -10px;
+                border-top-width: 15px;
+                border-bottom-width: 15px;
+                border-right-width: 25px;
+            }
+            #winner-box {
+                width: 80%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- [TAMBAHKAN ELEMEN INI] Container untuk confetti -->
+    <div id="tsparticles"></div>
+
+    <!--  -->
+
+    <!-- === KONTEN 1: SETUP INPUT === -->
+    <div id="setup-container">
+        <h1>Spinner Arisan</h1>
+        <p>Masukkan nama anggota arisan di bawah, satu nama per baris.</p>
+        <textarea id="member-input" placeholder="Asep&#10;Budi&#10;Citra&#10;Dewi&#10;Eko"></textarea>
+        <p id="error-msg"></p>
+        <button id="start-btn" class="btn">Buat Roda Putar</button>
+    </div>
+
+    <!-- === KONTEN 2: RODA PUTAR === -->
+    <div id="game-container">
+        <h1>Ayo Putar!</h1>
+        <div id="spinner-wrapper">
+            <!-- Penunjuk Pemenang -->
+            <div id="pointer"></div>
+            <!-- Roda Putar digambar di sini -->
+            <canvas id="wheel-canvas" width="450" height="450"></canvas>
+        </div>
+        <button id="spin-btn" class="btn">PUTAR</button>
+    </div>
+
+    <!-- === KONTEN 3: MODAL PEMENANG === -->
+    <div id="winner-modal">
+        <div id="winner-box">
+            <h2>Pemenangnya adalah...</h2>
+            <p id="winner-name">Nama Pemenang</p>
+            <button id="close-modal-btn" class="btn">Tutup</button>
+        </div>
+    </div>
+
+
+    <script>
+        // --- 1. Ambil Elemen DOM ---
+        const setupContainer = document.getElementById('setup-container');
+        const gameContainer = document.getElementById('game-container');
+        const memberInput = document.getElementById('member-input');
+        const errorMsg = document.getElementById('error-msg');
+        const startBtn = document.getElementById('start-btn');
+        
+        const canvas = document.getElementById('wheel-canvas');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spin-btn');
+        
+        const winnerModal = document.getElementById('winner-modal');
+        const winnerNameEl = document.getElementById('winner-name');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+        // --- 2. Variabel Status Game ---
+        let members = [];
+        let colors = [];
+        const segmentAngle = 0; // Akan dihitung nanti
+        let currentRotation = 0; // Rotasi saat ini (dalam derajat)
+        let spinInProgress = false;
+        let particlesInstance = null; // [TAMBAHKAN INI] Untuk menyimpan instance confetti
+        let confettiTimer = null; // [TAMBAHKAN INI] Untuk mengontrol auto-stop
+
+        // Daftar warna yang cerah dan berbeda
+        const colorPalette = [
+            '#e6194B', '#3cb44b', '#ffe119', '#4363d8', '#f58231', '#911eb4', 
+            '#42d4f4', '#f032e6', '#bfef45', '#fabed4', '#469990', '#dcbeff',
+            '#9A6324', '#fffac8', '#800000', '#aaffc3', '#808000', '#ffd8b1'
+        ];
+
+        // --- 3. Event Listeners ---
+        startBtn.addEventListener('click', setupWheel);
+        spinBtn.addEventListener('click', spinWheel);
+        closeModalBtn.addEventListener('click', closeModal);
+
+        // [TAMBAHKAN INI] Panggil fungsi untuk memuat preset confetti saat script dimuat
+        loadConfettiPreset();
+
+        /**
+         * [TAMBAHKAN FUNGSI BARU INI]
+         * Memuat preset confetti dari tsparticles
+         */
+        async function loadConfettiPreset() {
+            await tsParticles.loadConfettiPreset("tsparticles", {
+                fullScreen: { enable: true, zIndex: 99 },
+                emitters: {
+                    position: { x: 50, y: -10 }, // Mulai dari atas tengah layar
+                    rate: { quantity: 15, delay: 0.1 } // Semburkan 15 partikel setiap 0.1 detik
+                }
+            });
+            const particles = tsParticles.dom().find(e => e.id === "tsparticles");
+            if (particles && particles.length > 0) {
+                particlesInstance = particles[0];
+                // Matikan emitter saat awal
+                particlesInstance.options.emitters.forEach(emitter => emitter.start = false);
+            }
+        }
+
+
+        /**
+         * 4. Fungsi: setupWheel
+         * Mengambil nama dari textarea, memvalidasi, lalu menggambar roda.
+         */
+        function setupWheel() {
+            const names = memberInput.value.split('\n').filter(name => name.trim() !== '');
+
+            if (names.length < 2) {
+                errorMsg.textContent = 'Harap masukkan minimal 2 nama anggota.';
+                return;
+            }
+
+            members = names;
+            errorMsg.textContent = '';
+            
+            // Buat array warna berdasarkan jumlah anggota
+            colors = [];
+            for (let i = 0; i < members.length; i++) {
+                colors.push(colorPalette[i % colorPalette.length]);
+            }
+
+            // Pindah tampilan
+            setupContainer.style.display = 'none';
+            gameContainer.style.display = 'flex';
+
+            drawWheel();
+        }
+
+        /**
+         * 5. Fungsi: drawWheel
+         * Menggambar segmen dan nama pada Canvas.
+         */
+        function drawWheel() {
+            const numSegments = members.length;
+            const anglePerSegment = (2 * Math.PI) / numSegments;
+            const radius = canvas.width / 2;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.font = 'bold 16px Arial';
+            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'center';
+
+            members.forEach((member, index) => {
+                const startAngle = index * anglePerSegment;
+                const endAngle = (index + 1) * anglePerSegment;
+
+                // --- Gambar Segmen ---
+                ctx.beginPath();
+                ctx.fillStyle = colors[index];
+                ctx.moveTo(radius, radius); // Ke tengah
+                ctx.arc(radius, radius, radius - 10, startAngle, endAngle);
+                ctx.lineTo(radius, radius); // Balik ke tengah
+                ctx.fill();
+
+                // --- Gambar Teks Nama ---
+                ctx.save();
+                ctx.fillStyle = 'white';
+                ctx.translate(radius, radius); // Pindah ke tengah
+                
+                // Rotasi teks agar sesuai segmen
+                const textAngle = startAngle + anglePerSegment / 2;
+                ctx.rotate(textAngle);
+                
+                // Tulis nama
+                // Menggunakan 'fillText' dengan posisi x diset (misal 60% dari radius)
+                // dan y = 0 (karena kita sudah rotasi)
+                ctx.fillText(member, radius * 0.6, 0); 
+                
+                ctx.restore(); // Kembalikan state canvas
+            });
+        }
+
+        /**
+         * 6. Fungsi: spinWheel
+         * Memulai animasi putaran roda.
+         */
+        function spinWheel() {
+            if (spinInProgress) return;
+            spinInProgress = true;
+
+            // Tentukan jumlah putaran acak (misal 5-10)
+            const randomSpins = Math.floor(Math.random() * 6) + 5;
+            
+            // Tentukan sudut acak tambahan (0-360 derajat)
+            const randomAngle = Math.random() * 360;
+            
+            // Total rotasi = rotasi saat ini + putaran acak + sudut acak
+            const totalRotation = currentRotation + (randomSpins * 360) + randomAngle;
+            
+            // Simpan rotasi terakhir (untuk putaran selanjutnya)
+            currentRotation = totalRotation;
+
+            // Terapkan rotasi ke elemen canvas menggunakan CSS
+            canvas.style.transform = `rotate(${totalRotation}deg)`;
+
+            // Tunggu animasi CSS selesai (6 detik, sesuai di CSS)
+            setTimeout(() => {
+                determineWinner(totalRotation);
+                spinInProgress = false;
+            }, 6100); // Beri sedikit buffer
+        }
+
+        /**
+         * 7. Fungsi: determineWinner
+         * Menghitung siapa pemenangnya berdasarkan sudut akhir.
+         */
+        function determineWinner(totalRotation) {
+            const numSegments = members.length;
+            const degreesPerSegment = 360 / numSegments;
+            
+            // Hitung sudut akhir (0-360)
+            // Penunjuk kita ada di 0 derajat (kanan)
+            // Kita perlu tahu segmen mana yang mendarat di 0 derajat
+            const finalAngle = totalRotation % 360;
+            
+            // Sudut "pemenang" adalah kebalikan dari rotasi akhir
+            // (Jika roda berputar 30d, segmen di 330d adalah pemenangnya)
+            const winningAngle = (360 - finalAngle) % 360;
+            
+            // Tentukan indeks segmen pemenang
+            const winnerIndex = Math.floor(winningAngle / degreesPerSegment);
+            const winnerName = members[winnerIndex];
+
+            showWinnerModal(winnerName);
+        }
+
+        /**
+         * 8. Fungsi: showWinnerModal & closeModal
+         * Menampilkan dan menyembunyikan popup pemenang.
+         */
+        function showWinnerModal(name) {
+            winnerNameEl.textContent = name;
+            winnerModal.style.display = 'flex';
+            showConfetti(); // [TAMBAHKAN INI] Panggil fungsi confetti
+        }
+
+        function closeModal() {
+            winnerModal.style.display = 'none';
+            hideConfetti(); // [TAMBAHKAN INI] Panggil fungsi stop confetti
+            
+            // PENTING: Reset rotasi roda tanpa animasi
+            // agar siap untuk putaran berikutnya.
+            canvas.style.transition = 'none'; // Matikan transisi
+            
+            // Setel rotasi ke posisi akhirnya (modulo 360)
+            const resetAngle = currentRotation % 360;
+            canvas.style.transform = `rotate(${resetAngle}deg)`;
+            
+            // Gunakan 'requestAnimationFrame' untuk memastikan reset terjadi,
+            // BARU nyalakan transisi lagi.
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                     canvas.style.transition = 'transform 6s cubic-bezier(0.25, 0.1, 0.25, 1)';
+                });
+            });
+        }
+
+        /**
+         * [TAMBAHKAN DUA FUNGSI BARU INI]
+         * Fungsi untuk memulai dan menghentikan confetti
+         */
+        function showConfetti() {
+            if (!particlesInstance) return;
+            // Hapus timer auto-stop sebelumnya (jika ada)
+            clearTimeout(confettiTimer);
+            
+            // Aktifkan emitter
+            particlesInstance.options.emitters.forEach(emitter => emitter.start = true);
+            
+            // Set timer untuk mematikan confetti secara otomatis setelah 7 detik
+            confettiTimer = setTimeout(hideConfetti, 7000); 
+        }
+
+        function hideConfetti() {
+            if (!particlesInstance) return;
+            clearTimeout(confettiTimer); // Hapus timer (jika dipanggil manual)
+            // Matikan emitter
+            particlesInstance.options.emitters.forEach(emitter => emitter.start = false);
+        }
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penilaian EMR (figma) Sprint</title>
+    <!-- Muat font Inter dari Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Reset dan Pengaturan Dasar */
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f0f4f8; /* Latar belakang abu-abu muda */
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        /* Kontainer Utama */
+        .container {
+            width: 100%;
+            max-width: 1100px; /* Lebar maksimum */
+            margin: 20px auto;
+            background-color: #ffffff; /* Latar putih */
+            border-radius: 12px; /* Sudut membulat */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07); /* Bayangan lembut */
+            overflow: hidden; /* Untuk menjaga border-radius */
+        }
+
+        /* Judul Kontainer */
+        h2 {
+            font-weight: 700;
+            padding: 0; 
+            margin: 0;
+            font-size: 1.5rem; /* Ukuran font lebih besar */
+            color: #2c3e50; /* Biru tua */
+        }
+
+        /* Kontainer untuk Judul dan Tombol */
+        .header-container {
+            display: flex;
+            flex-wrap: wrap; /* Agar responsif di layar kecil */
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px; /* Spasi jika tombol turun ke bawah */
+            padding: 24px 28px;
+            margin: 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        /* BARU: Grup untuk tombol-tombol di header */
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        /* Tombol Export */
+        .export-btn {
+            background-color: #217346; /* Warna Excel Green */
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 16px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.2s ease;
+        }
+
+        .export-btn:hover {
+            background-color: #1a5937; /* Warna hover lebih gelap */
+        }
+
+        .export-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+        
+        /* BARU: Tombol Random */
+        .random-btn {
+            background-color: #8e44ad; /* Warna Ungu */
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 16px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.2s ease;
+        }
+        
+        .random-btn:hover {
+            background-color: #72368c; /* Warna hover lebih gelap */
+        }
+        
+        .random-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        /* Pembungkus Tabel untuk Responsivitas */
+        .table-wrapper {
+            overflow-x: auto; /* PENTING: Membuat tabel bisa di-scroll horizontal di HP */
+            padding: 0 12px 12px 12px;
+        }
+
+        /* Pengaturan Tabel */
+        table {
+            width: 100%;
+            border-collapse: collapse; /* Menghilangkan spasi antar border */
+            min-width: 800px; /* Lebar minimum agar tidak terlalu sempit */
+        }
+
+        /* Header Tabel (th) */
+        thead th {
+            background-color: #4a90e2; /* Latar header biru */
+            color: white;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            padding: 16px 20px;
+            text-align: left;
+            position: sticky; /* Membuat header "menempel" saat scroll */
+            top: 0;
+            z-index: 10;
+        }
+
+        /* Baris dan Sel (tr, td) */
+        tbody tr {
+            border-bottom: 1px solid #e0e0e0; /* Garis pemisah antar baris */
+        }
+
+        td {
+            padding: 14px 20px;
+            vertical-align: middle; /* Teks di tengah secara vertikal */
+        }
+
+        /* Baris Ganjil-Genap (Zebra-striping) */
+        tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        /* Efek Hover */
+        tbody tr:hover {
+            background-color: #f1f8ff; /* Latar biru sangat muda saat disentuh */
+            transition: background-color 0.2s ease;
+        }
+
+        /* Kolom Nama (dibuat menonjol) */
+        tbody td:first-child {
+            font-weight: 600;
+            color: #4a90e2; /* Warna biru */
+        }
+
+        /* Pengaturan Input Angka */
+        input[type="number"] {
+            width: 70px; /* Lebar tetap */
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+            text-align: center;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        /* Gaya untuk input readonly */
+        input[readonly] {
+            background-color: #f4f4f4;
+            color: #777;
+            cursor: not-allowed;
+            border-color: #ddd;
+        }
+
+        input[type="number"]:focus {
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2); /* Efek glow biru */
+            outline: none;
+        }
+
+        /* Menghilangkan panah di input angka (opsional) */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Kolom Nilai Akhir */
+        .nilai-akhir {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #2c3e50;
+            text-align: center;
+            width: 100px;
+        }
+
+        /* CSS untuk Modal Pemenang */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none; /* Sembunyi secara default */
+            padding: 20px;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            animation: modal-pop 0.3s ease-out;
+        }
+
+        @keyframes modal-pop {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-box h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .modal-box p {
+            margin-bottom: 20px;
+            font-size: 1rem;
+            color: #555;
+            line-height: 1.5;
+            white-space: pre-wrap; /* Agar \n berfungsi */
+        }
+
+        .modal-close-btn {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .modal-close-btn:hover {
+            background-color: #357ABD;
+        }
+        
+        .modal-close-btn:disabled {
+            background-color: #9dbbe0;
+            cursor: not-allowed;
+        }
+
+        /* CSS untuk Spin Wheel */
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 20px auto 30px auto;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -10px; /* Sedikit di atas roda */
+            left: 50%;
+            transform: translateX(-50%) rotate(180deg); /* Balik segitiga */
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 25px solid #e74c3c; /* Warna penunjuk merah */
+            z-index: 1001;
+            transition: transform 0.3s ease;
+        }
+        
+        /* Animasi penunjuk saat berputar */
+        .wheel-container.spinning .wheel-pointer {
+             transform: translateX(-50%) rotate(180deg) scale(1.1);
+        }
+
+        #wheelCanvas {
+            width: 100%;
+            height: 100%;
+            /* Transisi untuk putaran, 5 detik, dengan efek ease-out */
+            transition: transform 5s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        
+        #wheelCloseBtn {
+            background-color: #888;
+            margin-left: 10px;
+        }
+        #wheelCloseBtn:hover {
+            background-color: #666;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- MODIFIKASI: Menambahkan .button-group -->
+        <div class="header-container">
+            <h2>Penilaian EMR (figma) Sprint</h2>
+            <div class="button-group">
+                <!-- BARU: Tombol Isi Acak -->
+                <button id="randomButton" class="random-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path d="M20 12C20 10.421 19.489 8.9489 18.5711 7.8281C17.6531 6.7073 16.3887 6 15 6C13.6113 6 12.3469 6.7073 11.4289 7.8281C10.5109 8.9489 10 10.421 10 12C10 13.579 10.5109 15.0511 11.4289 16.1719C12.3469 17.2927 13.6113 18 15 18C16.3887 18 17.6531 17.2927 18.5711 16.1719C19.489 15.0511 20 13.579 20 12ZM15 16C14.2044 16 13.4413 15.6839 12.8787 15.1213C12.3161 14.5587 12 13.7956 12 13C12 12.2044 12.3161 11.4413 12.8787 10.8787C13.4413 10.3161 14.2044 10 15 10C15.7956 10 16.5587 10.3161 17.1213 10.8787C17.6839 11.4413 18 12.2044 18 13C18 13.7956 17.6839 14.5587 17.1213 15.1213C16.5587 15.6839 15.7956 16 15 16ZM21 3.5132C21 3.23702 20.7628 3 20.4853 3H18.8984C18.6756 3 18.4906 3.13628 18.4111 3.3441L17.9861 4.5029C17.0805 3.8649 16.068 3.3856 15 3.0991V1.5147C15 1.23852 14.7628 1 14.4853 1H9.5147C9.23852 1 9 1.23852 9 1.5147V3.0991C7.93203 3.3856 6.91946 3.8649 6.01389 4.5029L5.58889 3.3441C5.50943 3.13628 5.32439 3 5.10161 3H3.5147C3.23852 3 3 3.23702 3 3.5147V5.10161C3 5.32439 3.13628 5.50943 3.3441 5.58889L4.5029 6.01389C3.8649 6.91946 3.3856 7.93203 3.0991 9H1.5147C1.23852 9 1 9.23852 1 9.5147V14.4853C1 14.7628 1.23852 15 1.5147 15H3.0991C3.3856 16.068 3.8649 17.0805 4.5029 17.9861L3.3441 18.4111C3.13628 18.4906 3 18.6756 3 18.8984V20.4853C3 20.7628 3.23852 21 3.5147 21H5.10161C5.32439 21 5.50943 20.8637 5.58889 20.6559L6.01389 19.4971C6.91946 20.1351 7.93203 20.6144 9 20.9009V22.4853C9 22.7615 9.23852 23 9.5147 23H14.4853C14.7628 23 15 22.7615 15 22.4853V20.9009C16.068 20.6144 17.0805 20.1351 17.9861 19.4971L18.4111 20.6559C18.4906 20.8637 18.6756 21 18.8984 21H20.4853C20.7628 21 21 20.7628 21 20.4853V18.8984C21 18.6756 20.8637 18.4906 20.6559 18.4111L19.4971 17.9861C20.1351 17.0805 20.6144 16.068 20.9009 15H22.4853C22.7615 15 23 14.7628 23 14.4853V9.5147C23 9.23852 22.7615 9 22.4853 9H20.9009C20.6144 7.93203 20.1351 6.91946 19.4971 6.01389L20.6559 5.58889C20.8637 5.50943 21 5.32439 21 5.10161V3.5132Z" fill="currentColor"></path></svg>
+                    Pusing nih !
+                </button>
+                <!-- Tombol Export -->
+                <button id="exportButton" class="export-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+                        <path d="M4 18.9989H20V20.9989H4V18.9989ZM12 2.9989C12.5523 2.9989 13 3.44662 13 3.9989V13.8273L16.2426 10.5847C16.6332 10.1942 17.2663 10.1942 17.6569 10.5847C18.0474 10.9752 18.0474 11.6084 17.6569 11.9989L12.7071 16.9487C12.3166 17.3392 11.6834 17.3392 11.2929 16.9487L6.34315 11.9989C5.95262 11.6084 5.95262 10.9752 6.34315 10.5847C6.73367 10.1942 7.36683 10.1942 7.75736 10.5847L11 13.8273V3.9989C11 3.44662 11.4477 2.9989 12 2.9989Z"></path>
+                    </svg>
+                    Export ke Excel
+                </button>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <!-- Kolom identitas -->
+                        <th>Nama Kelompok</th> 
+                        
+                        <!-- Kolom kriteria dari Anda -->
+                        <th>Presentasi (1-10)</th>
+                        <th>Konten (1-10)</th>
+                        <th>Desain (UI/UX) (1-10)</th>
+                        <th>Kesesuaian Task (1-10)</th>
+                        <th>Nilai Akhir</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Baris Contoh 1 -->
+                    <tr>
+                        <td>Kelompok 1 <br> (Ms. Roy)</td>
+                        <td><input type="number" min="0" max="10" value="0"></td>
+                        <td><input type="number" min="0" max="10" value="0"></td>
+                        <td><input type="number" min="0" max="10" value="0"></td>
+                        <td><input type="number" min="0" max="10" value="9" readonly></td>
+                        <td class="nilai-akhir"></td>
+                    </tr>
+                    <!-- Baris Contoh 2 -->
+                    <tr>
+                        <td>Kelompok 2 <br> (Ms. Bowo)</td>
+                        <td><input type="number" min="0" max="10"></td>
+                        <td><input type="number" min="0" max="10"></td>
+                        <td><input type="number" min="0" max="10"></td>
+                        <td><input type="number" min="0" max="10" value="9" readonly></td>
+                        <td class="nilai-akhir"></td>
+                    </tr>
+                    <!-- Baris Contoh 3 -->
+                    <tr>
+                        <td>Kelompok 3 <br> (Ms. Rama)</td>
+                        <td><input type="number" min="0" max="10"></td>
+                        <td><input type="number" min="0" max="10"></td>
+                        <td><input type="number" min="0" max="10"></td>
+                        <td><input type="number" min="0" max="10" value="9" readonly></td>
+                        <td class="nilai-akhir"></td>
+                    </tr>
+                    <!-- Baris Contoh 4 -->
+                    <tr>
+                        <td>Kelompok 4 <br> (Ms. Ainur)</td>
+                        <td><input type="number" min="0" max="10"></td>
+                        <td><input type="number" min="0" max="10"></td>
+                        <td><input type="number" min="0" max="10"></td>
+                        <td><input type="number" min="0" max="10" value="9" readonly></td>
+                        <td class="nilai-akhir"></td>
+                    </tr>
+                    <!-- BARU: Baris Contoh 5 -->
+                    <tr>
+                        <td>Kelompok 5 <br> (Ms. Dan)</td>
+                        <td><input type="number" min="0" max="10"></td>
+                        <td><input type="number" min="0" max="10"></td>
+                        <td><input type="number" min="0" max="10"></td>
+                        <td><input type="number" min="0" max="10" value="9" readonly></td>
+                        <td class="nilai-akhir"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- HTML untuk Modal Pemenang -->
+    <div id="congratsModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 id="congratsTitle">🎉 Selamat! 🎉</h3>
+            <p id="modalMessage">Pesan pemenang akan muncul di sini.</p>
+            <button id="modalCloseBtn" class="modal-close-btn">Mantap!</button>
+        </div>
+    </div>
+    
+    <!-- HTML untuk Modal Spin Wheel -->
+    <div id="spinWheelModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>🏆 Penentuan Juara! 🏆</h3>
+            <p id="wheelMessage">Ada kandidat seri! Putar roda untuk menentukan pemenang.</p>
+            <div id="wheelContainer" class="wheel-container">
+                <div class="wheel-pointer"></div>
+                <canvas id="wheelCanvas" width="300" height="300"></canvas>
+            </div>
+            <button id="spinButton" class="modal-close-btn">Putar Roda!</button>
+            <button id="wheelCloseBtn" class="modal-close-btn">Tutup</button>
+        </div>
+    </div>
+
+
+    <script>
+        // --- VARIABEL GLOBAL ---
+
+        let lastAnnouncedHighestScore = 0;
+        let lastAnnouncedWinners = []; 
+        
+        let wheelModal, wheelCanvas, wheelCtx, spinButton, wheelCloseBtn, wheelContainer;
+        let wheelCandidates = [];
+        const wheelColors = ['#3498db', '#e74c3c', '#f1c40f', '#2ecc71', '#9b59b6', '#1abc9c', '#e67e22', '#7f8c8d'];
+
+
+        /**
+         * Fungsi untuk menghitung dan memperbarui total nilai untuk satu baris.
+         * @param {HTMLElement} row - Elemen <tr> yang akan dihitung.
+         */
+        function updateRowTotal(row) {
+            const inputs = row.querySelectorAll('input[type="number"]');
+            const nilaiAkhirCell = row.querySelector('.nilai-akhir');
+            let total = 0;
+            
+            inputs.forEach(input => {
+                const value = parseFloat(input.value) || 0;
+                total += value;
+            });
+            
+            nilaiAkhirCell.textContent = total;
+            
+            checkHighestScore(false, areAllFieldsFilled());
+        }
+
+        /**
+         * Fungsi untuk menginisialisasi kalkulasi untuk semua baris di tabel.
+         */
+        function setupCalculations() {
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const inputs = row.querySelectorAll('input[type="number"]');
+                
+                inputs.forEach(input => {
+                    input.addEventListener('input', () => {
+                        updateRowTotal(row); 
+                    });
+                });
+                
+                updateRowTotal(row);
+            });
+            
+            checkHighestScore(true, areAllFieldsFilled()); 
+        }
+
+        /**
+         * Fungsi untuk mengekspor data tabel ke file CSV.
+         */
+        function exportToCSV() {
+            const table = document.querySelector("table");
+            let csv = [];
+
+            const headers = [];
+            table.querySelectorAll("thead th").forEach(th => {
+                let headerText = th.textContent.trim().replace(/\s*\(1-10\)\s*/g, '');
+                headers.push(`"${headerText}"`);
+            });
+            csv.push(headers.join(","));
+
+            table.querySelectorAll("tbody tr").forEach(row => {
+                const rowData = [];
+                rowData.push(`"${row.cells[0].textContent.trim()}"`);
+                
+                row.querySelectorAll('input[type="number"]').forEach(input => {
+                    rowData.push(input.value || "0");
+                });
+
+                rowData.push(row.cells[row.cells.length - 1].textContent.trim() || "0");
+                csv.push(rowData.join(","));
+            });
+
+            const csvContent = csv.join("\n");
+            const encodedUri = encodeURI("data:text/csv;charset=utf-8," + csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "penilaian_presentasi.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        /**
+         * Fungsi untuk mengecek apakah semua input nilai sudah terisi.
+         * @returns {boolean} - True jika semua terisi, false jika ada yang kosong.
+         */
+        function areAllFieldsFilled() {
+            const allInputs = document.querySelectorAll('tbody input[type="number"]');
+            for (const input of allInputs) {
+                if (input.value.trim() === '') {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /**
+         * Fungsi untuk memeriksa skor tertinggi dan menampilkan modal.
+         * @param {boolean} [silent=false] - Jika true, hanya update skor internal, tidak tampilkan modal.
+         * @param {boolean} [allFilled=false] - Status apakah semua kolom sudah terisi.
+         */
+        function checkHighestScore(silent = false, allFilled = false) {
+            const rows = document.querySelectorAll('tbody tr');
+            let newHighestScore = 0;
+            let newWinners = []; 
+
+            rows.forEach(row => {
+                const nilaiAkhirCell = row.querySelector('.nilai-akhir');
+                const score = parseFloat(nilaiAkhirCell.textContent) || 0;
+                
+                if (score > 0) {
+                    if (score > newHighestScore) {
+                        newHighestScore = score;
+                        const groupName = row.cells[0].innerText.replace(/\s+/g, ' ');
+                        newWinners = [groupName]; 
+                    } else if (score === newHighestScore) {
+                        const groupName = row.cells[0].innerText.replace(/\s+/g, ' ');
+                        newWinners.push(groupName);
+                    }
+                }
+            });
+
+            if (silent) {
+                lastAnnouncedHighestScore = newHighestScore;
+                lastAnnouncedWinners = newWinners;
+                return;
+            }
+
+            if (!allFilled) {
+                return;
+            }
+            
+            if (newHighestScore === 0) {
+                return;
+            }
+
+            const winnersChanged = !(
+                JSON.stringify(newWinners.sort()) === JSON.stringify(lastAnnouncedWinners.sort())
+            );
+
+            if (newHighestScore > lastAnnouncedHighestScore) {
+                lastAnnouncedHighestScore = newHighestScore;
+                lastAnnouncedWinners = [...newWinners];
+                
+                if (newWinners.length === 1) {
+                    showCongratsModal(newWinners, newHighestScore);
+                } else {
+                    showSpinWheelModal(newWinners, newHighestScore);
+                }
+            } 
+            else if (newHighestScore === lastAnnouncedHighestScore && winnersChanged) {
+                lastAnnouncedWinners = [...newWinners];
+
+                if (newWinners.length === 1) {
+                    showCongratsModal(newWinners, newHighestScore);
+                } else if (newWinners.length > 1) {
+                    showSpinWheelModal(newWinners, newHighestScore);
+                }
+            }
+            else if (newHighestScore < lastAnnouncedHighestScore) {
+                lastAnnouncedHighestScore = newHighestScore;
+                lastAnnouncedWinners = [...newWinners];
+            }
+        }
+
+
+        /**
+         * Fungsi untuk menampilkan modal pemenang.
+         * @param {string[]} winners - Array nama pemenang.
+         * @param {number|string} score - Skor tertinggi atau pesan custom.
+         */
+        function showCongratsModal(winners, score) {
+            const modal = document.getElementById('congratsModal');
+            const messageEl = document.getElementById('modalMessage');
+            const titleEl = document.getElementById('congratsTitle');
+            let message = '';
+
+            if (typeof score === 'number') {
+                titleEl.textContent = '🎉 Selamat! 🎉';
+                if (winners.length > 1) {
+                    message = `Ada juara bersama!\n${winners.join(', ')}\nmemimpin dengan skor: ${score}!`;
+                } else {
+                    message = `${winners[0]}\nmemimpin dengan skor tertinggi: ${score}!`;
+                }
+            } else {
+                titleEl.textContent = '🏆 Pemenangnya Adalah... 🏆';
+                message = `Selamat kepada:\n${winners[0]}!`;
+            }
+            
+            messageEl.innerText = message;
+            modal.style.display = 'flex';
+        }
+
+        /**
+         * Fungsi untuk menyembunyikan modal pemenang.
+         */
+        function hideCongratsModal() {
+            const modal = document.getElementById('congratsModal');
+            modal.style.display = 'none';
+        }
+
+        /**
+         * Fungsi untuk menginisialisasi listener modal pemenang.
+         */
+        function setupCongratsModal() {
+            const modal = document.getElementById('congratsModal');
+            const closeBtn = document.getElementById('modalCloseBtn');
+            
+            closeBtn.addEventListener('click', hideCongratsModal);
+            modal.addEventListener('click', (event) => {
+                if (event.target === modal) {
+                    hideCongratsModal();
+                }
+            });
+        }
+        
+        
+        /* --- FUNGSI-FUNGSI SPIN WHEEL --- */
+        
+        function drawWheel() {
+            const numSegments = wheelCandidates.length;
+            if (numSegments === 0) return;
+
+            const arcSize = (2 * Math.PI) / numSegments;
+            const radius = wheelCanvas.width / 2 - 10; 
+            const centerX = wheelCanvas.width / 2;
+            const centerY = wheelCanvas.height / 2;
+            
+            let startAngle = - (Math.PI / 2) - (arcSize / 2);
+
+            wheelCtx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
+            wheelCtx.font = '14px Inter, sans-serif';
+
+            for (let i = 0; i < numSegments; i++) {
+                wheelCtx.fillStyle = wheelColors[i % wheelColors.length];
+                wheelCtx.beginPath();
+                wheelCtx.moveTo(centerX, centerY);
+                wheelCtx.arc(centerX, centerY, radius, startAngle, startAngle + arcSize);
+                wheelCtx.closePath();
+                wheelCtx.fill();
+
+                wheelCtx.save();
+                wheelCtx.fillStyle = 'white';
+                wheelCtx.translate(centerX, centerY); 
+                wheelCtx.rotate(startAngle + arcSize / 2); 
+                wheelCtx.textAlign = 'right';
+                const groupName = wheelCandidates[i].split('(')[0].trim();
+                wheelCtx.fillText(groupName, radius - 15, 5); 
+                wheelCtx.restore(); 
+
+                startAngle += arcSize;
+            }
+        }
+
+        function showSpinWheelModal(winners, score) {
+            wheelCandidates = winners;
+            const messageEl = document.getElementById('wheelMessage');
+            messageEl.innerText = `Ada ${winners.length} kandidat seri dengan skor ${score}!\nPutar roda untuk menentukan pemenang.`;
+
+            wheelCanvas.style.transition = 'none'; 
+            wheelCanvas.style.transform = 'rotate(0deg)';
+            
+            drawWheel(); 
+            
+            setTimeout(() => {
+                 wheelCanvas.style.transition = 'transform 5s cubic-bezier(0.25, 0.1, 0.25, 1)';
+            }, 50);
+
+            spinButton.disabled = false;
+            spinButton.textContent = 'Putar Roda!';
+            wheelContainer.classList.remove('spinning');
+            wheelModal.style.display = 'flex';
+        }
+        
+        function hideSpinWheelModal() {
+            wheelModal.style.display = 'none';
+        }
+        
+        function spinWheel() {
+            spinButton.disabled = true;
+            spinButton.textContent = 'Memutar...';
+            wheelContainer.classList.add('spinning');
+
+            const numSegments = wheelCandidates.length;
+            const anglePerSegment_deg = 360 / numSegments;
+            
+            const randomWinnerIndex = Math.floor(Math.random() * numSegments);
+            const winner = wheelCandidates[randomWinnerIndex];
+            
+            const targetRotation_deg = randomWinnerIndex * anglePerSegment_deg;
+            const randomOffset_deg = (Math.random() - 0.5) * (anglePerSegment_deg * 0.8); 
+            const fullSpins_deg = 8 * 360;
+            const finalRotation_deg = -(fullSpins_deg + targetRotation_deg + randomOffset_deg);
+
+            wheelCanvas.style.transform = `rotate(${finalRotation_deg}deg)`;
+            
+            setTimeout(() => {
+                hideSpinWheelModal();
+                showCongratsModal([winner], 'Pemenang Roda Keberuntungan!');
+                wheelContainer.classList.remove('spinning');
+                spinButton.textContent = 'Putar Lagi?';
+                spinButton.disabled = false;
+            }, 5500); 
+        }
+        
+        function setupSpinWheel() {
+            wheelModal = document.getElementById('spinWheelModal');
+            wheelCanvas = document.getElementById('wheelCanvas');
+            spinButton = document.getElementById('spinButton');
+            wheelCloseBtn = document.getElementById('wheelCloseBtn');
+            wheelContainer = document.getElementById('wheelContainer');
+            
+            if (wheelCanvas) {
+                wheelCtx = wheelCanvas.getContext('2d');
+            }
+
+            spinButton.addEventListener('click', spinWheel);
+            
+            wheelCloseBtn.addEventListener('click', hideSpinWheelModal);
+            wheelModal.addEventListener('click', (event) => {
+                if (event.target === wheelModal) {
+                    hideSpinWheelModal();
+                }
+            });
+        }
+
+        /**
+         * Fungsi untuk menginisialisasi listener tombol export.
+         */
+        function setupExportButton() {
+            const exportButton = document.getElementById('exportButton');
+            if (exportButton) {
+                exportButton.addEventListener('click', exportToCSV);
+            }
+        }
+        
+        // --- BARU: Fungsi untuk Tombol Random ---
+        
+        /**
+         * Mengisi semua input yang BISA DIEDIT dengan nilai acak 8, 9, or 10.
+         */
+        function fillRandomScores() {
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const inputs = row.querySelectorAll('input[type="number"]');
+                
+                inputs.forEach(input => {
+                    // Hanya isi jika input TIDAK readonly
+                    if (!input.readOnly) {
+                        // Menghasilkan 8, 9, atau 10
+                        const randomScore = Math.floor(Math.random() * 3) + 8;
+                        input.value = randomScore;
+                    }
+                });
+                
+                // PENTING: Update total baris setelah diisi nilai acak
+                updateRowTotal(row); 
+            });
+        }
+        
+        /**
+         * BARU: Inisialisasi listener untuk tombol random.
+         */
+        function setupRandomButton() {
+            const randomButton = document.getElementById('randomButton');
+            if (randomButton) {
+                randomButton.addEventListener('click', fillRandomScores);
+            }
+        }
+
+        // --- PANGGIL FUNGSI SETUP SAAT HALAMAN DIMUAT ---
+        
+        document.addEventListener('DOMContentLoaded', () => {
+             setupCalculations();
+             setupExportButton();
+             setupCongratsModal();
+             setupSpinWheel();
+             setupRandomButton(); // BARU: Panggil setup untuk tombol random
+        });
+
+    </script>
+
+</body>
+</html>
